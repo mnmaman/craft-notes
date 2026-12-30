@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+
+const posts = (await getCollection(
+  'posts',
+  ({ data }: CollectionEntry<'posts'>) => !data.draft,
+))
+  .sort(
+    (a: CollectionEntry<'posts'>, b: CollectionEntry<'posts'>) =>
+      b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  );
+---
+
+<BaseLayout title="Posts" description="All published articles.">
+  <h1>Posts</h1>
+  <ul class="post-list">
+    {posts.map((post: CollectionEntry<'posts'>) => (
+      <li>
+        <a href={`/posts/${post.id}`}>
+          <strong>{post.data.title}</strong>
+          <p>{post.data.description}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
+
+<style>
+  .post-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .post-list a {
+    display: block;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .post-list p {
+    margin: 0.35rem 0 0;
+    color: var(--muted);
+  }
+</style>

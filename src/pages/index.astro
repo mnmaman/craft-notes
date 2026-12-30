@@ -1,0 +1,83 @@
+---
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const posts = (await getCollection(
+  'posts',
+  ({ data }: CollectionEntry<'posts'>) => !data.draft,
+))
+  .sort(
+    (a: CollectionEntry<'posts'>, b: CollectionEntry<'posts'>) =>
+      b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  )
+  .slice(0, 5);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <h1>{SITE.title}</h1>
+    <p>{SITE.description}</p>
+    <a class="cta" href="/posts">Browse all posts</a>
+  </section>
+
+  <section class="recent">
+    <h2>Recent writing</h2>
+    <ul>
+      {posts.map((post: CollectionEntry<'posts'>) => (
+        <li>
+          <a href={`/posts/${post.id}`}>{post.data.title}</a>
+          <time datetime={post.data.pubDate.toISOString()}>
+            {post.data.pubDate.toLocaleDateString(SITE.locale, { dateStyle: 'medium' })}
+          </time>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero h1 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.15;
+  }
+  .hero p {
+    color: var(--muted);
+    margin: 0 0 1.25rem;
+  }
+  .cta {
+    display: inline-block;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .recent {
+    margin-top: 3rem;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  time {
+    color: var(--muted);
+    white-space: nowrap;
+    font-size: 0.9rem;
+  }
+</style>
