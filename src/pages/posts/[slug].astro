@@ -17,6 +17,7 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+const readingTime = Math.max(1, Math.ceil((post.body?.trim().split(/\s+/).length ?? 0) / 200));
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description}>
@@ -26,9 +27,50 @@ const { Content } = await render(post);
       <time datetime={post.data.pubDate.toISOString()}>
         {post.data.pubDate.toLocaleDateString(SITE.locale, { dateStyle: 'long' })}
       </time>
+      <span aria-hidden="true">·</span>
+      <span>{readingTime} min read</span>
     </header>
     <Content />
   </article>
+  <div class="article-actions" aria-label="Article actions">
+    <button type="button" data-copy-link>Copy link</button>
+    <a href="/posts">Back to all posts</a>
+  </div>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+  <button type="button" class="back-to-top" data-back-to-top aria-label="Back to top">↑</button>
+  <script is:inline>
+    (() => {
+      const progress = document.querySelector('.reading-progress span');
+      const backTop = document.querySelector('[data-back-to-top]');
+      const copyLink = document.querySelector('[data-copy-link]');
+      const update = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const value = max > 0 ? Math.min(100, window.scrollY / max * 100) : 0;
+        if (progress) progress.style.width = `${value}%`;
+        if (backTop) backTop.hidden = window.scrollY < 500;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+      backTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      copyLink?.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(window.location.href);
+        copyLink.textContent = 'Link copied';
+        setTimeout(() => copyLink.textContent = 'Copy link', 1800);
+      });
+      document.querySelectorAll('pre').forEach((pre) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'code-copy';
+        button.textContent = 'Copy';
+        button.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(pre.innerText);
+          button.textContent = 'Copied';
+          setTimeout(() => button.textContent = 'Copy', 1800);
+        });
+        pre.append(button);
+      });
+    })();
+  </script>
 </BaseLayout>
 
 <style>
@@ -44,5 +86,68 @@ const { Content } = await render(post);
   time {
     color: var(--muted);
     font-size: 0.92rem;
+  }
+  .post-header span {
+    color: var(--muted);
+  }
+  .article-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .article-actions button {
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+  }
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    width: 100%;
+    height: 3px;
+  }
+  .reading-progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--rainbow-gradient);
+  }
+  .back-to-top {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 40;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+  }
+  :global(pre) {
+    position: relative;
+  }
+  :global(.code-copy) {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--muted);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.78rem;
   }
 </style>

@@ -9,7 +9,10 @@ const isActive = (href: string) =>
 
 <header class="site-header">
   <div class="inner">
-    <a class="brand" href="/">{SITE.title}</a>
+    <a class="brand" href="/" aria-label={`${SITE.title} home`}>
+      <span class="mark">CN</span>
+      <span>{SITE.title}</span>
+    </a>
     <nav class="nav" aria-label="Primary">
       {SITE.nav.map((item) => (
         <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
@@ -23,8 +26,12 @@ const isActive = (href: string) =>
 
 <style>
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
     border-bottom: 1px solid var(--border);
-    background: var(--bg);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(16px);
   }
   .inner {
     width: min(100% - 2rem, var(--container));
@@ -36,9 +43,23 @@ const isActive = (href: string) =>
     gap: 1rem;
   }
   .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
     font-weight: 700;
     color: var(--text);
     text-decoration: none;
+  }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9px;
+    background: var(--rainbow-gradient);
+    color: #ffffff;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
   }
   .nav {
     display: flex;
@@ -49,8 +70,22 @@ const isActive = (href: string) =>
     color: var(--muted);
     text-decoration: none;
   }
+  .nav a:not([aria-current='page']):hover {
+    color: var(--text);
+  }
   .nav a[aria-current='page'] {
     color: var(--text);
     font-weight: 600;
+  }
+  @media (max-width: 640px) {
+    .inner {
+      height: 3.75rem;
+    }
+    .nav {
+      gap: 0.65rem;
+    }
+    .nav a {
+      font-size: 0.9rem;
+    }
   }
 </style>

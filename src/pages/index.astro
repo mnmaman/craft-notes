@@ -4,7 +4,7 @@ import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config/site';
 
-const posts = (await getCollection(
+const posts: CollectionEntry<'posts'>[] = (await getCollection(
   'posts',
   ({ data }: CollectionEntry<'posts'>) => !data.draft,
 ))
@@ -13,24 +13,50 @@ const posts = (await getCollection(
       b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
   )
   .slice(0, 5);
+
+const readingTime = (body?: string) =>
+  Math.max(1, Math.ceil((body?.trim().split(/\s+/).length ?? 0) / 200));
 ---
 
 <BaseLayout>
   <section class="hero">
-    <h1>{SITE.title}</h1>
-    <p>{SITE.description}</p>
-    <a class="cta" href="/posts">Browse all posts</a>
+    <div>
+      <p class="eyebrow">Ideas, notes & practical writing</p>
+      <h1>Thoughtful notes for <span>better work.</span></h1>
+      <p class="lede">{SITE.description}</p>
+      <div class="actions">
+        <a class="cta" href="/posts">Browse all posts <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="/rss.xml">Subscribe via RSS</a>
+      </div>
+    </div>
+    <div class="hero-card" aria-label="About Craft Notes">
+      <span class="hero-card-label">Currently exploring</span>
+      <strong>Clear thinking,<br />carefully crafted.</strong>
+      <p>Practical notes for building, learning, and improving the way we work.</p>
+    </div>
   </section>
 
   <section class="recent">
-    <h2>Recent writing</h2>
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Latest</p>
+        <h2>Recent writing</h2>
+      </div>
+      <a href="/posts">View archive →</a>
+    </div>
     <ul>
-      {posts.map((post: CollectionEntry<'posts'>) => (
+      {posts.map((post) => (
         <li>
-          <a href={`/posts/${post.id}`}>{post.data.title}</a>
-          <time datetime={post.data.pubDate.toISOString()}>
-            {post.data.pubDate.toLocaleDateString(SITE.locale, { dateStyle: 'medium' })}
-          </time>
+          <a class="post-link" href={`/posts/${post.id}`}>
+            <span class="post-title">{post.data.title}</span>
+            <span class="post-description">{post.data.description}</span>
+          </a>
+          <div class="meta">
+            <time datetime={post.data.pubDate.toISOString()}>
+              {post.data.pubDate.toLocaleDateString(SITE.locale, { dateStyle: 'medium' })}
+            </time>
+            <span>{readingTime(post.body)} min read</span>
+          </div>
         </li>
       ))}
     </ul>
@@ -43,6 +69,62 @@ const posts = (await getCollection(
     font-size: clamp(2rem, 4vw, 2.75rem);
     line-height: 1.15;
   }
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: end;
+    padding: 2.5rem 0 4rem;
+  }
+  .hero h1 span {
+    background: var(--rainbow-gradient);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .eyebrow {
+    margin: 0 0 0.65rem;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .lede {
+    max-width: 650px;
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+  .text-link {
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .hero-card {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .hero-card-label {
+    display: block;
+    margin-bottom: 1.25rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .hero-card strong {
+    font-size: 1.35rem;
+    line-height: 1.25;
+  }
+  .hero-card p {
+    margin: 1rem 0 0;
+    color: var(--muted);
+  }
   .hero p {
     color: var(--muted);
     margin: 0 0 1.25rem;
@@ -51,13 +133,27 @@ const posts = (await getCollection(
     display: inline-block;
     padding: 0.6rem 1rem;
     border-radius: 8px;
-    background: var(--accent);
-    color: var(--accent-contrast);
+    background: var(--rainbow-gradient);
+    color: #ffffff;
     text-decoration: none;
     font-weight: 600;
   }
   .recent {
     margin-top: 3rem;
+  }
+  .section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .section-heading h2 {
+    margin: 0;
+  }
+  .section-heading a {
+    color: var(--muted);
+    font-weight: 600;
   }
   ul {
     list-style: none;
@@ -67,17 +163,56 @@ const posts = (await getCollection(
     gap: 0.75rem;
   }
   li {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.9rem 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    padding: 1.25rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
+  }
+  li:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  }
+  .post-link {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .post-title {
+    display: block;
+    font-size: 1.08rem;
+    font-weight: 700;
+  }
+  .post-description {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--muted);
+  }
+  .meta {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    gap: 0.2rem;
+    color: var(--muted);
+    white-space: nowrap;
+    font-size: 0.84rem;
   }
   time {
     color: var(--muted);
     white-space: nowrap;
     font-size: 0.9rem;
+  }
+  @media (max-width: 760px) {
+    .hero {
+      grid-template-columns: 1fr;
+      padding-top: 1rem;
+    }
+    li {
+      grid-template-columns: 1fr;
+    }
+    .meta {
+      flex-direction: row;
+      align-items: center;
+    }
   }
 </style>
