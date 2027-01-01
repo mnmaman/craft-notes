@@ -14,7 +14,7 @@ A fast, minimal, reusable Astro theme for blogs, personal sites, and writing por
 ## Quickstart
 
 ```bash
-git clone https://github.com/mnmaman/craft-notes.git
+git clone https://example.com/craft-notes.git
 cd craft-notes
 npm install
 npm run dev

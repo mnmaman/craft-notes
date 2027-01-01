@@ -16,7 +16,7 @@ export interface SiteConfig {
 export const SITE: SiteConfig = {
   title: 'Craft Notes',
   description: 'A fast, accessible Astro theme built with native CSS tokens and typed content.',
-  url: 'https://example.com',
+  url: 'https://craft-notes.pages.dev',
   author: 'Craft Notes',
   locale: 'en-US',
   nav: [
@@ -24,7 +24,7 @@ export const SITE: SiteConfig = {
     { label: 'Posts', href: '/posts' },
   ],
   socials: [
-    { label: 'GitHub', href: 'https://github.com/mnmaman' },
-    { label: 'LinkedIn', href: 'https://linkedin.com/in/mnmaman' },
+    { label: 'GitHub', href: 'https://github.com' },
+    { label: 'LinkedIn', href: 'https://linkedin.com' },
   ],
 };
